@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Debrid Media Manager
 // @namespace    https://debridmediamanager.com
-// @version      1.8.18
-// @description  Add accessible DMM buttons to IMDB, MDBList, TraktTV, JustWatch, TheTVDB, Criticker, Metacritic, TMDB, Serializd, TVmaze, Simkl, Wikipedia, AniDB, MyAnimeList, AniList, Kitsu, LiveChart, self-hosted Radarr and Sonarr, and Bittorrent sites with magnet links
+// @version      1.8.19
+// @description  Add accessible DMM buttons to IMDB, MDBList, TraktTV, JustWatch, TheTVDB, Criticker, Metacritic, TMDB, Serializd, TVmaze, Simkl, Wikipedia, blu-ray.com, AniDB, MyAnimeList, AniList, Kitsu, LiveChart, self-hosted Radarr and Sonarr, and Bittorrent sites with magnet links
 // @author       Ben Adrian Sarmiento <me@bensarmiento.com>
 // @license      MIT
 // @match        *://*/*
@@ -700,6 +700,13 @@
 			url: ([, id]) => imdbUrl(id),
 		},
 		{ host: /\.wikipedia\.org$/, path: /^\/wiki\//, title: "#firstHeading", url: wikipediaUrl },
+		{
+			// One page per disc release (/movies/ holds Blu-ray and 4K, /dvd/ DVDs), each linking its title on IMDb.
+			host: /^www\.blu-ray\.com$/,
+			path: /^\/(?:movies|dvd)\/[^/]+\/\d+\/?$/,
+			title: "h1",
+			url: () => imdbUrl(pageImdbId()),
+		},
 		{
 			host: /^anidb\.net$/,
 			path: /^\/anime\/(\d+)/,

@@ -552,6 +552,40 @@ const LOOKUP_PAGES = [
 	["LiveChart anime", "https://www.livechart.me/anime/11376", "div.text-xl.font-medium.line-clamp-1:not(.md\\:hidden)", `${DMM}/anime/17617`],
 ];
 
+test.describe("blu-ray.com", () => {
+	// A real release page (scripts removed); live pages sit behind Cloudflare.
+	const url = "https://www.blu-ray.com/movies/All-Quiet-on-the-Western-Front-4K-Blu-ray/351221/";
+	const html = fs.readFileSync(path.join(__dirname, "fixtures", "bluray-film.html"), "utf8");
+
+	for (const at of [url, "https://www.blu-ray.com/dvd/All-Quiet-on-the-Western-Front-DVD/351221/"]) {
+		test(`release page ${new URL(at).pathname.split("/")[1]}/ opens its film on DMM`, async ({ page }) => {
+			await serveOnly(page, at, html);
+			await page.goto(at);
+			await injectAndWaitForButtons(page);
+			expect(await extractDmmUrls(page)).toEqual([`${X_DMM}/tt1016150`]);
+			// The title sits inside a link to the film; the button click must not follow it.
+			expect(page.url()).toBe(at);
+		});
+	}
+
+	test("release page without an IMDb link gets no button", async ({ page }) => {
+		await serveOnly(page, url, html.replaceAll("imdb.com/title/", "example.com/title/"));
+		await page.goto(url);
+		expect(await injectScript(page)).toBe(true);
+		await page.waitForTimeout(500);
+		expect(await page.locator("[data-dmm-btn-added]").count()).toBe(0);
+	});
+
+	test("list pages get no button", async ({ page }) => {
+		const list = "https://www.blu-ray.com/movies/movies.php?show=newreleases";
+		await serveOnly(page, list, html);
+		await page.goto(list);
+		expect(await injectScript(page)).toBe(true);
+		await page.waitForTimeout(500);
+		expect(await page.locator("[data-dmm-btn-added]").count()).toBe(0);
+	});
+});
+
 test.describe("Lookup sites", () => {
 	for (const [name, url, title, expected] of LOOKUP_PAGES) {
 		test(name, async ({ page }) => {

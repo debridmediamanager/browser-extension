@@ -70,6 +70,7 @@ URLs for testing:
 - https://en.wikipedia.org/wiki/Dune:_Part_Two
 - https://de.wikipedia.org/wiki/Dune:_Part_Two
 - https://en.wikipedia.org/wiki/Timoth%C3%A9e_Chalamet -- no button (a person)
+- https://www.blu-ray.com/movies/All-Quiet-on-the-Western-Front-4K-Blu-ray/351221/
 - https://anilist.co/anime/154587/Sousou-no-Frieren/
 - https://www.livechart.me/anime/11376
 

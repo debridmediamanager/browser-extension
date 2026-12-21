@@ -16,6 +16,7 @@ Simply search for the movie or TV show you want on any of these supported sites 
 - Serializd, TVmaze — TV shows
 - Simkl — movies and shows
 - Wikipedia — film and TV articles, in every language
+- blu-ray.com — Blu-ray, 4K and DVD release pages
 - AniDB, MyAnimeList, AniList, Kitsu, LiveChart — anime, opening DMM's anime page
 - Season and episode pages open that season on DMM
 - Stremio Web — movies and series
