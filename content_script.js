@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Debrid Media Manager
 // @namespace    https://debridmediamanager.com
-// @version      1.8.17
+// @version      1.8.18
 // @description  Add accessible DMM buttons to IMDB, MDBList, TraktTV, JustWatch, TheTVDB, Criticker, Metacritic, TMDB, Serializd, TVmaze, Simkl, Wikipedia, AniDB, MyAnimeList, AniList, Kitsu, LiveChart, self-hosted Radarr and Sonarr, and Bittorrent sites with magnet links
 // @author       Ben Adrian Sarmiento <me@bensarmiento.com>
 // @license      MIT
@@ -260,7 +260,7 @@
 
 		const targetElement = document.querySelector("#movie > h1");
 
-		if (targetElement && targetElement.hasAttribute("data-dmm-btn-added"))
+		if (!targetElement || targetElement.hasAttribute("data-dmm-btn-added"))
 			return;
 		targetElement.setAttribute("data-dmm-btn-added", "true");
 
@@ -374,7 +374,7 @@
 
 		const targetElement = document.querySelector("h1.headline-1");
 
-		if (targetElement && targetElement.hasAttribute("data-dmm-btn-added"))
+		if (!targetElement || targetElement.hasAttribute("data-dmm-btn-added"))
 			return;
 		targetElement.setAttribute("data-dmm-btn-added", "true");
 

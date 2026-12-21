@@ -325,6 +325,52 @@ test.describe("Letterboxd", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Title pages whose heading markup changed (PR #5: Letterboxd dropped
+// h1.filmtitle). Real pages captured without their scripts; renaming the
+// heading stands in for the site's next redesign.
+// ---------------------------------------------------------------------------
+test.describe("Renamed title headings", () => {
+	for (const [name, url, fixture, heading, renamed, imdbId] of [
+		[
+			"Letterboxd",
+			"https://letterboxd.com/film/the-idea-of-you-2024/",
+			"letterboxd-film.html",
+			'<h1 class="headline-1 primaryname">',
+			'<h1 class="headline-2 primaryname">',
+			"tt9466114",
+		],
+		[
+			"iCheckMovies",
+			"https://www.icheckmovies.com/movies/21-fight+club/",
+			"icheckmovies-film.html",
+			"<h1>Fight Club (1999)</h1>",
+			"<h2>Fight Club (1999)</h2>",
+			"tt0137523",
+		],
+	]) {
+		const serve = (page, body) =>
+			page.route(url, (route) => route.fulfill({ contentType: "text/html", body }));
+		const html = fs.readFileSync(path.join(__dirname, "fixtures", fixture), "utf8");
+
+		test(`${name} film page gets its button`, async ({ page }) => {
+			await serve(page, html);
+			await page.goto(url);
+			const btns = await injectAndWaitForButtons(page);
+			await expect(btns).toHaveCount(1);
+			expect(await extractDmmUrls(page)).toEqual([`https://x.debridmediamanager.com/${imdbId}`]);
+		});
+
+		test(`${name} film page without its heading does not throw`, async ({ page }) => {
+			expect(html).toContain(heading);
+			await serve(page, html.replace(heading, renamed));
+			await page.goto(url);
+			expect(await injectScript(page)).toBe(true);
+			expect(await extractDmmUrls(page)).toEqual([]);
+		});
+	}
+});
+
+// ---------------------------------------------------------------------------
 // JustWatch
 // ---------------------------------------------------------------------------
 test.describe("JustWatch", () => {
