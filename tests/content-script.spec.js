@@ -54,6 +54,15 @@ const IMDB_COOKIES = [
 	},
 ];
 
+// Serve a saved page at its real URL and block everything else it would load,
+// so fixture tests do not depend on the site.
+const serveOnly = (page, url, body) =>
+	page.route("**/*", (route) =>
+		route.request().url() === url
+			? route.fulfill({ contentType: "text/html", body })
+			: route.abort()
+	);
+
 // ---------------------------------------------------------------------------
 // IMDB (www)
 // ---------------------------------------------------------------------------
@@ -348,8 +357,7 @@ test.describe("Renamed title headings", () => {
 			"tt0137523",
 		],
 	]) {
-		const serve = (page, body) =>
-			page.route(url, (route) => route.fulfill({ contentType: "text/html", body }));
+		const serve = (page, body) => serveOnly(page, url, body);
 		const html = fs.readFileSync(path.join(__dirname, "fixtures", fixture), "utf8");
 
 		test(`${name} film page gets its button`, async ({ page }) => {
