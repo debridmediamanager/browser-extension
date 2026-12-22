@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Debrid Media Manager
 // @namespace    https://debridmediamanager.com
-// @version      1.8.21
+// @version      1.8.22
 // @description  Add accessible DMM buttons to IMDB, MDBList, TraktTV, JustWatch, TheTVDB, Criticker, Metacritic, TMDB, Serializd, TVmaze, Simkl, Wikipedia, blu-ray.com, AniDB, MyAnimeList, AniList, Kitsu, LiveChart, self-hosted Radarr and Sonarr, and Bittorrent sites with magnet links
 // @author       Ben Adrian Sarmiento <me@bensarmiento.com>
 // @license      MIT
@@ -490,7 +490,9 @@
 		path: /^\/tv\/[^/]+\/season-(\d+)\/(?:episode-[^/]+\/?)?$/,
 		// The 2026 redesign titles both in h1[data-testid=hero-title]; its last line is the
 		// season, or the episode's name.
-		title: 'h1[data-testid="hero-title"] > span:last-child, div.hero-season-title__season, div.hero-episode-title',
+		title: () =>
+			document.querySelector('h1[data-testid="hero-title"] > span:last-child') ??
+			document.querySelector("div.hero-season-title__season, div.hero-episode-title"),
 		url: ([, season]) => imdbUrl(getMetacriticImdbId(), season),
 	};
 
