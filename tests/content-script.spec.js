@@ -8,6 +8,7 @@ const {
 	extractDmmUrls,
 	checkDmmButtonVisibility,
 } = require("./helpers/inject");
+const { orSkipIfBotChecked, waitForTitle } = require("./helpers/bot-check");
 
 const IMDB_COOKIES = [
 	{
@@ -75,7 +76,7 @@ test.describe("IMDB www", () => {
 		await page.goto("https://www.imdb.com/title/tt9784708/", {
 			waitUntil: "domcontentloaded",
 		});
-		await page.waitForSelector("section.ipc-page-background h1 > span", {
+		await waitForTitle(page, "section.ipc-page-background h1 > span", {
 			timeout: 30_000,
 		});
 		const btns = await injectAndWaitForButtons(page);
@@ -94,7 +95,7 @@ test.describe("IMDB www", () => {
 		await page.goto("https://www.imdb.com/list/ls540852272/", {
 			waitUntil: "domcontentloaded",
 		});
-		await page.waitForSelector(".ipc-metadata-list-summary-item", {
+		await waitForTitle(page, ".ipc-metadata-list-summary-item", {
 			timeout: 30_000,
 		});
 
@@ -118,7 +119,7 @@ test.describe("IMDB www", () => {
 		await page.goto("https://www.imdb.com/chart/top/", {
 			waitUntil: "domcontentloaded",
 		});
-		await page.waitForSelector(".cli-title", { timeout: 30_000 });
+		await waitForTitle(page, ".cli-title", { timeout: 30_000 });
 
 		const btns = await injectAndWaitForButtons(page);
 		expect(await btns.count()).toBeGreaterThan(0);
@@ -140,7 +141,7 @@ test.describe("IMDB www", () => {
 		await page.goto("https://www.imdb.com/chart/toptv/", {
 			waitUntil: "domcontentloaded",
 		});
-		await page.waitForSelector(".cli-title", { timeout: 30_000 });
+		await waitForTitle(page, ".cli-title", { timeout: 30_000 });
 
 		const btns = await injectAndWaitForButtons(page);
 		expect(await btns.count()).toBeGreaterThan(0);
@@ -171,7 +172,7 @@ test.describe("IMDB mobile", () => {
 		await page.goto("https://m.imdb.com/title/tt9784708/", {
 			waitUntil: "domcontentloaded",
 		});
-		await page.waitForSelector("section.ipc-page-background h1 > span", {
+		await waitForTitle(page, "section.ipc-page-background h1 > span", {
 			timeout: 30_000,
 		});
 		const btns = await injectAndWaitForButtons(page);
@@ -195,7 +196,7 @@ test.describe("MDBList", () => {
 		await page.goto("https://mdblist.com/movie/tt9466114", {
 			waitUntil: "load",
 		});
-		await page.waitForSelector("h1.movie-hero__title", { timeout: 30_000 });
+		await waitForTitle(page, "h1.movie-hero__title", { timeout: 30_000 });
 
 		const btns = await injectAndWaitForButtons(page);
 		await expect(btns).toHaveCount(1);
@@ -213,7 +214,7 @@ test.describe("MDBList", () => {
 		await page.goto("https://mdblist.com/show/tt13649112", {
 			waitUntil: "load",
 		});
-		await page.waitForSelector("h1.movie-hero__title", { timeout: 30_000 });
+		await waitForTitle(page, "h1.movie-hero__title", { timeout: 30_000 });
 
 		const btns = await injectAndWaitForButtons(page);
 		await expect(btns).toHaveCount(1);
@@ -232,7 +233,7 @@ test.describe("MDBList", () => {
 			"https://mdblist.com/lists/linaspurinis/top-watched-movies-of-the-week",
 			{ waitUntil: "load" }
 		);
-		await page.waitForSelector("div.ui.centered.cards", {
+		await waitForTitle(page, "div.ui.centered.cards", {
 			timeout: 30_000,
 		});
 
@@ -266,7 +267,7 @@ test.describe("iCheckMovies www", () => {
 		await page.goto("https://www.icheckmovies.com/movies/fight+club/", {
 			waitUntil: "domcontentloaded",
 		});
-		await page.waitForSelector("#movie > h1", { timeout: 30_000 });
+		await waitForTitle(page, "#movie > h1", { timeout: 30_000 });
 
 		const btns = await injectAndWaitForButtons(page);
 		await expect(btns).toHaveCount(1);
@@ -286,7 +287,7 @@ test.describe("iCheckMovies www", () => {
 			"https://www.icheckmovies.com/lists/imdbs+top+250/",
 			{ waitUntil: "domcontentloaded" }
 		);
-		await page.waitForSelector("ol#itemListMovies > li", {
+		await waitForTitle(page, "ol#itemListMovies > li", {
 			timeout: 30_000,
 		});
 
@@ -316,7 +317,7 @@ test.describe("Letterboxd", () => {
 		await page.goto("https://letterboxd.com/film/the-idea-of-you-2024/", {
 			waitUntil: "load",
 		});
-		await page.waitForSelector("h1.headline-1", { timeout: 30_000 });
+		await waitForTitle(page, "h1.headline-1", { timeout: 30_000 });
 
 		const btns = await injectAndWaitForButtons(page);
 		await expect(btns).toHaveCount(1);
@@ -386,7 +387,7 @@ test.describe("JustWatch", () => {
 		await page.goto("https://www.justwatch.com/us/movie/dune-part-two", {
 			waitUntil: "load",
 		});
-		await page.waitForSelector("h1", { timeout: 30_000 });
+		await waitForTitle(page, "h1", { timeout: 30_000 });
 
 		const btns = await injectAndWaitForButtons(page);
 		await expect(btns).toHaveCount(1);
@@ -404,7 +405,7 @@ test.describe("JustWatch", () => {
 		await page.goto("https://www.justwatch.com/us/tv-show/ripley", {
 			waitUntil: "load",
 		});
-		await page.waitForSelector("h1", { timeout: 30_000 });
+		await waitForTitle(page, "h1", { timeout: 30_000 });
 
 		await injectAndWaitForButtons(page);
 		const urls = await extractDmmUrls(page);
@@ -416,7 +417,7 @@ test.describe("JustWatch", () => {
 			"https://www.justwatch.com/de/Film/Avatar-Aufbruch-nach-Pandora",
 			{ waitUntil: "load" }
 		);
-		await page.waitForSelector("h1", { timeout: 30_000 });
+		await waitForTitle(page, "h1", { timeout: 30_000 });
 
 		await injectAndWaitForButtons(page);
 		const urls = await extractDmmUrls(page);
@@ -427,7 +428,7 @@ test.describe("JustWatch", () => {
 		await page.goto("https://www.justwatch.com/us/movie/dune-part-two", {
 			waitUntil: "load",
 		});
-		await page.waitForSelector("h1", { timeout: 30_000 });
+		await waitForTitle(page, "h1", { timeout: 30_000 });
 		await injectAndWaitForButtons(page);
 
 		// The page's data stays from the first title, so no button may point at it.
@@ -452,7 +453,7 @@ test.describe("TheTVDB", () => {
 		await page.goto("https://thetvdb.com/movies/dune-part-two", {
 			waitUntil: "domcontentloaded",
 		});
-		await page.waitForSelector("h1#series_title", { timeout: 30_000 });
+		await waitForTitle(page, "h1#series_title", { timeout: 30_000 });
 
 		const btns = await injectAndWaitForButtons(page);
 		await expect(btns).toHaveCount(1);
@@ -470,7 +471,7 @@ test.describe("TheTVDB", () => {
 		await page.goto("https://thetvdb.com/series/game-of-thrones", {
 			waitUntil: "domcontentloaded",
 		});
-		await page.waitForSelector("h1#series_title", { timeout: 30_000 });
+		await waitForTitle(page, "h1#series_title", { timeout: 30_000 });
 
 		const btns = await injectAndWaitForButtons(page);
 		await expect(btns).toHaveCount(1);
@@ -493,7 +494,7 @@ test.describe("Criticker", () => {
 		await page.goto("https://www.criticker.com/film/Dune-Part-Two/", {
 			waitUntil: "domcontentloaded",
 		});
-		await page.waitForSelector("h1", { timeout: 30_000 });
+		await waitForTitle(page, "h1", { timeout: 30_000 });
 
 		const btns = await injectAndWaitForButtons(page);
 		await expect(btns).toHaveCount(1);
@@ -516,7 +517,7 @@ test.describe("Metacritic", () => {
 		await page.goto("https://www.metacritic.com/movie/dune-part-two/", {
 			waitUntil: "load",
 		});
-		await page.waitForSelector("h1", { timeout: 30_000 });
+		await waitForTitle(page, "h1", { timeout: 30_000 });
 
 		const btns = await injectAndWaitForButtons(page);
 		await expect(btns).toHaveCount(1);
@@ -590,7 +591,7 @@ test.describe("Lookup sites", () => {
 	for (const [name, url, title, expected] of LOOKUP_PAGES) {
 		test(name, async ({ page }) => {
 			await page.goto(url, { waitUntil: "domcontentloaded" });
-			await page.waitForSelector(title, { timeout: 30_000 });
+			await waitForTitle(page, title);
 
 			await injectAndWaitForButtons(page);
 			const vis = await checkDmmButtonVisibility(page);
@@ -603,7 +604,7 @@ test.describe("Lookup sites", () => {
 		await page.goto("https://en.wikipedia.org/wiki/Timoth%C3%A9e_Chalamet", {
 			waitUntil: "domcontentloaded",
 		});
-		await page.waitForSelector("#firstHeading", { timeout: 30_000 });
+		await waitForTitle(page, "#firstHeading", { timeout: 30_000 });
 		await injectScript(page);
 		await page.waitForTimeout(3_000);
 		await expect(page.locator("[data-dmm-btn-added]")).toHaveCount(0);
@@ -613,7 +614,7 @@ test.describe("Lookup sites", () => {
 		await page.goto("https://anilist.co/anime/154587/Sousou-no-Frieren/", {
 			waitUntil: "domcontentloaded",
 		});
-		await page.waitForSelector("h1", { timeout: 30_000 });
+		await waitForTitle(page, "h1", { timeout: 30_000 });
 		await injectAndWaitForButtons(page);
 
 		await page.click('a[href^="/anime/182255/"]');
@@ -643,7 +644,7 @@ test.describe("Season pages", () => {
 	for (const [name, url, title, expected] of SEASON_PAGES) {
 		test(name, async ({ page }) => {
 			await page.goto(url, { waitUntil: "domcontentloaded" });
-			await page.waitForSelector(title, { timeout: 30_000 });
+			await waitForTitle(page, title);
 
 			await injectAndWaitForButtons(page);
 			expect(await extractDmmUrls(page)).toEqual([expected]);
@@ -655,7 +656,7 @@ test.describe("Season pages", () => {
 		await page.goto("https://www.imdb.com/title/tt0944947/episodes/?season=3", {
 			waitUntil: "domcontentloaded",
 		});
-		await page.waitForSelector("h1.ipc-title__text", { timeout: 30_000 });
+		await waitForTitle(page, "h1.ipc-title__text", { timeout: 30_000 });
 		await injectAndWaitForButtons(page);
 
 		await page.click('a[href*="episodes/?season=5"]');
@@ -677,7 +678,7 @@ test.describe("Season pages", () => {
 		await page.goto("https://thetvdb.com/series/game-of-thrones/seasons/dvd/3", {
 			waitUntil: "domcontentloaded",
 		});
-		await page.waitForSelector("h1", { timeout: 30_000 });
+		await waitForTitle(page, "h1", { timeout: 30_000 });
 		await injectScript(page);
 		await page.waitForTimeout(3_000);
 		await expect(page.locator("[data-dmm-btn-added]")).toHaveCount(0);
@@ -704,7 +705,7 @@ test.describe("Episode pages and Stremio", () => {
 		test(name, async ({ page, context }) => {
 			await context.addCookies(IMDB_COOKIES);
 			await page.goto(url, { waitUntil: "domcontentloaded" });
-			await page.waitForSelector(title, { timeout: 30_000 });
+			await waitForTitle(page, title);
 
 			await injectAndWaitForButtons(page);
 			expect(await extractDmmUrls(page)).toEqual([expected]);
@@ -753,7 +754,7 @@ test.describe("List pages", () => {
 			await page.goto(url, { waitUntil: "domcontentloaded" });
 			await injectScript(page);
 			const buttons = page.locator("button[data-dmm-grid]");
-			await buttons.first().waitFor({ state: "attached", timeout: 15_000 });
+			await orSkipIfBotChecked(page, buttons.first().waitFor({ state: "attached", timeout: 15_000 }));
 
 			// One visible button per title.
 			const ids = await buttons.evaluateAll((all) =>
@@ -775,7 +776,7 @@ test.describe("List pages", () => {
 		test(name, async ({ page, context }) => {
 			await context.addCookies(IMDB_COOKIES);
 			await page.goto(url, { waitUntil: "domcontentloaded" });
-			await page.waitForSelector(".ipc-metadata-list-summary-item", {
+			await waitForTitle(page, ".ipc-metadata-list-summary-item", {
 				state: "attached",
 				timeout: 30_000,
 			});
@@ -864,7 +865,7 @@ test.describe("List pages", () => {
 		await page.goto("https://www.limetorrents.lol/search/all/dune/", {
 			waitUntil: "domcontentloaded",
 		});
-		await page.waitForSelector('a[href*=".torrent"]', { timeout: 30_000 });
+		await waitForTitle(page, 'a[href*=".torrent"]', { timeout: 30_000 });
 		await injectScript(page);
 
 		const urls = await page.evaluate(() => {
