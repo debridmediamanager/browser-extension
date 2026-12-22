@@ -564,7 +564,7 @@ test.describe("Metacritic seasons and episodes", () => {
 			await page.goto(url);
 			await injectAndWaitForButtons(page);
 			expect(await extractDmmUrls(page)).toEqual([`${DMM}/show/tt0944947/3`]);
-			await expect(page.locator('h1[data-testid="hero-title"] [data-dmm-btn-added]')).toHaveCount(1);
+			await expect(page.locator('h1[data-testid="hero-title"] > span:last-child[data-dmm-btn-added]')).toHaveCount(1);
 		});
 	}
 });
@@ -579,7 +579,7 @@ test.describe("LiveChart", () => {
 		await page.goto(url);
 		await injectAndWaitForButtons(page);
 		expect(await extractDmmUrls(page)).toEqual([`${DMM}/anime/17617`]);
-		const bar = page.locator(".lc-anime-details-layout__title-bar [data-dmm-btn-added]");
+		const bar = page.locator(".lc-anime-details-layout__title-bar > .lcm3-app-bar__trailing-actions[data-dmm-btn-added]");
 		await expect(bar).toHaveCount(1);
 		await expect(bar.locator("button[data-dmm-lookup]")).toHaveCount(1);
 		// the bar stretches its items; the button keeps the size it has everywhere else
