@@ -553,6 +553,22 @@ const LOOKUP_PAGES = [
 	["LiveChart anime", "https://www.livechart.me/anime/11376", ".lc-anime-details-layout__title-bar", `${DMM}/anime/17617`],
 ];
 
+test.describe("Metacritic seasons and episodes", () => {
+	// Pages after Metacritic's redesign, whose hero is h1[data-testid=hero-title].
+	for (const [what, url, fixture] of [
+		["season", "https://www.metacritic.com/tv/game-of-thrones/season-3/", "metacritic-season.html"],
+		["episode", "https://www.metacritic.com/tv/game-of-thrones/season-3/episode-1-valar-dohaeris/", "metacritic-episode.html"],
+	]) {
+		test(`${what} page opens the season on DMM`, async ({ page }) => {
+			await serveOnly(page, url, fs.readFileSync(path.join(__dirname, "fixtures", fixture), "utf8"));
+			await page.goto(url);
+			await injectAndWaitForButtons(page);
+			expect(await extractDmmUrls(page)).toEqual([`${DMM}/show/tt0944947/3`]);
+			await expect(page.locator('h1[data-testid="hero-title"] [data-dmm-btn-added]')).toHaveCount(1);
+		});
+	}
+});
+
 test.describe("LiveChart", () => {
 	// The title page after LiveChart's 2026 redesign, which dropped the old title div.
 	const url = "https://www.livechart.me/anime/11376";
@@ -639,7 +655,7 @@ test.describe("Lookup sites", () => {
 		await page.goto("https://anilist.co/anime/154587/Sousou-no-Frieren/", {
 			waitUntil: "domcontentloaded",
 		});
-		await waitForTitle(page, "h1", { timeout: 30_000 });
+		await waitForTitle(page, "h1");
 		await injectAndWaitForButtons(page);
 
 		await page.click('a[href^="/anime/182255/"]');
@@ -659,7 +675,7 @@ const SEASON_PAGES = [
 	["JustWatch", "https://www.justwatch.com/us/tv-show/game-of-thrones/season-3", "h1", `${GOT}/3`],
 	["JustWatch localized", "https://www.justwatch.com/de/Serie/shogun-2024/Staffel-2", "h1", `${DMM}/show/tt2788316/2`],
 	["TheTVDB official order", "https://thetvdb.com/series/game-of-thrones/seasons/official/3", "h1", `${GOT}/3`],
-	["Metacritic", "https://www.metacritic.com/tv/game-of-thrones/season-3/", "div.hero-season-title__season", `${GOT}/3`],
+	["Metacritic", "https://www.metacritic.com/tv/game-of-thrones/season-3/", 'h1[data-testid="hero-title"]', `${GOT}/3`],
 	["TMDB", "https://www.themoviedb.org/tv/1399-game-of-thrones/season/3", "section.header .title h2", `${GOT}/3`],
 	["Serializd", "https://www.serializd.com/show/Game-of-Thrones-1399/season/3626/3", "h1.big-heading", `${GOT}/3`],
 	["TVmaze", "https://www.tvmaze.com/seasons/63232/game-of-thrones-season-8", "h1", `${GOT}/8`],
@@ -717,7 +733,7 @@ const EPISODE_PAGES = [
 	["IMDb episode", "https://www.imdb.com/title/tt2178784/", "section.ipc-page-background h1 > span", `${GOT}/3`],
 	["TMDB episode", "https://www.themoviedb.org/tv/1399-game-of-thrones/season/3/episode/2", "h3:has(> a.no_click.open)", `${GOT}/3`],
 	["Serializd episode", "https://www.serializd.com/show/Game-of-Thrones-1399/season/3626/3/episode/2", "div.big-heading", `${GOT}/3`],
-	["Metacritic episode", "https://www.metacritic.com/tv/game-of-thrones/season-3/episode-1-valar-dohaeris/", "div.hero-episode-title", `${GOT}/3`],
+	["Metacritic episode", "https://www.metacritic.com/tv/game-of-thrones/season-3/episode-1-valar-dohaeris/", 'h1[data-testid="hero-title"]', `${GOT}/3`],
 	["TheTVDB episode", "https://thetvdb.com/series/game-of-thrones/episodes/4517458", "h1", `${GOT}/3`],
 	["Simkl episode", "https://simkl.com/tv/17465/game-of-thrones/season-3/episode-2/", "h1", `${GOT}/3`],
 	["TVmaze episode", "https://www.tvmaze.com/episodes/4952/game-of-thrones-1x01-winter-is-coming", "h1", `${GOT}/1`],
