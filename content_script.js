@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Debrid Media Manager
 // @namespace    https://debridmediamanager.com
-// @version      1.8.19
+// @version      1.8.20
 // @description  Add accessible DMM buttons to IMDB, MDBList, TraktTV, JustWatch, TheTVDB, Criticker, Metacritic, TMDB, Serializd, TVmaze, Simkl, Wikipedia, blu-ray.com, AniDB, MyAnimeList, AniList, Kitsu, LiveChart, self-hosted Radarr and Sonarr, and Bittorrent sites with magnet links
 // @author       Ben Adrian Sarmiento <me@bensarmiento.com>
 // @license      MIT
@@ -729,7 +729,11 @@
 		{
 			host: /^www\.livechart\.me$/,
 			path: /^\/anime\/\d+/,
-			title: "div.text-xl.font-medium.line-clamp-1:not(.md\\:hidden)",
+			// The 2026 redesign puts the title in an app bar whose title column clips
+			// anything below it; the button joins the list button on its right.
+			title: ".lc-anime-details-layout__title-bar .lcm3-app-bar__trailing-actions",
+			// That row stretches its items to 48dp; keep the button its own height.
+			buttonStyle: { alignSelf: "center" },
 			url: livechartUrl,
 		},
 	];
@@ -770,6 +774,7 @@
 					targetElement.setAttribute("data-dmm-btn-added", "true");
 					const button = createButton(SEARCH_BTN_LABEL, url);
 					button.dataset.dmmLookup = key;
+					Object.assign(button.style, site.buttonStyle);
 					targetElement.appendChild(button);
 				})
 				.catch(() => {});

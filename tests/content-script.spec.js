@@ -550,8 +550,33 @@ const LOOKUP_PAGES = [
 	["MyAnimeList anime", "https://myanimelist.net/anime/52991/Sousou_no_Frieren", "h1.title-name", `${DMM}/anime/mal-52991`],
 	["AniList anime", "https://anilist.co/anime/154587/Sousou-no-Frieren/", "h1", `${DMM}/anime/mal-52991`],
 	["Kitsu anime", "https://kitsu.app/anime/sousou-no-frieren", "section.media--title h3", `${DMM}/anime/mal-52991`],
-	["LiveChart anime", "https://www.livechart.me/anime/11376", "div.text-xl.font-medium.line-clamp-1:not(.md\\:hidden)", `${DMM}/anime/17617`],
+	["LiveChart anime", "https://www.livechart.me/anime/11376", ".lc-anime-details-layout__title-bar", `${DMM}/anime/17617`],
 ];
+
+test.describe("LiveChart", () => {
+	// The title page after LiveChart's 2026 redesign, which dropped the old title div.
+	const url = "https://www.livechart.me/anime/11376";
+	const html = fs.readFileSync(path.join(__dirname, "fixtures", "livechart-anime.html"), "utf8");
+
+	test("title page opens its AniDB entry on DMM, beside the list button", async ({ page }) => {
+		await serveOnly(page, url, html);
+		await page.goto(url);
+		await injectAndWaitForButtons(page);
+		expect(await extractDmmUrls(page)).toEqual([`${DMM}/anime/17617`]);
+		const bar = page.locator(".lc-anime-details-layout__title-bar [data-dmm-btn-added]");
+		await expect(bar).toHaveCount(1);
+		await expect(bar.locator("button[data-dmm-lookup]")).toHaveCount(1);
+		// the bar stretches its items; the button keeps the size it has everywhere else
+		expect(await bar.locator("button[data-dmm-lookup]").evaluate((b) => b.style.alignSelf)).toBe("center");
+	});
+
+	test("title page without an AniDB link falls back to MyAnimeList", async ({ page }) => {
+		await serveOnly(page, url, html.replaceAll("http://anidb.net/a17617", "https://example.com/"));
+		await page.goto(url);
+		await injectAndWaitForButtons(page);
+		expect(await extractDmmUrls(page)).toEqual([`${DMM}/anime/mal-52991`]);
+	});
+});
 
 test.describe("blu-ray.com", () => {
 	// A real release page (scripts removed); live pages sit behind Cloudflare.
