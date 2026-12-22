@@ -494,7 +494,8 @@ test.describe("Criticker", () => {
 		await page.goto("https://www.criticker.com/film/Dune-Part-Two/", {
 			waitUntil: "domcontentloaded",
 		});
-		await waitForTitle(page, "h1", { timeout: 30_000 });
+		// The film's own heading: Cloudflare's challenge page has an h1 too.
+		await waitForTitle(page, "h1.header_xl", { timeout: 30_000 });
 
 		const btns = await injectAndWaitForButtons(page);
 		await expect(btns).toHaveCount(1);
