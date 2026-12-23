@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
     "name": "Debrid Media Manager",
-    "version": "1.8.22",
-    "description": "Adds Debrid Media Manager buttons to movie, TV and anime sites and next to torrent links",
+    "version": "1.8.23",
+    "description": "Adds DMM buttons to movie, TV, anime and torrent sites and reads book downloads from AllDebrid and Real-Debrid for DMM Books",
     "content_scripts": [
         {
             "matches": [
@@ -11,6 +11,15 @@
             "js": [
                 "content_script.js"
             ]
+        },
+        {
+            "matches": [
+                "https://debridmediamanager.com/*"
+            ],
+            "js": [
+                "books.js"
+            ],
+            "run_at": "document_start"
         }
     ],
     "action": {
@@ -27,5 +36,13 @@
         "32": "icons/icon32.png",
         "48": "icons/icon48.png",
         "128": "icons/icon128.png"
+    },
+    "host_permissions": [
+        "https://debridmediamanager.com/*",
+        "https://*.debrid.it/*",
+        "https://*.download.real-debrid.com/*"
+    ],
+    "background": {
+        "service_worker": "books-background.js"
     }
 }

@@ -4,6 +4,8 @@ Add DMM buttons to IMDb, Trakt, TMDB, Letterboxd, MDBList, JustWatch, Wikipedia,
 Description:
 Debrid Media Manager allows you to curate a media library of unlimited size. This browser extension simplifies the process for curators by adding DMM buttons directly to popular platforms and torrent indexers.
 
+On DMM Books, the extension lets your browser read the portions of a file needed for your book directly from AllDebrid or Real-Debrid. Grant access to your provider’s download servers and reload Books.
+
 Simply search for the movie or TV show you want on any of these supported sites and instantly add it to your DMM library:
 
 - IMDB — single titles, lists, and chart pages

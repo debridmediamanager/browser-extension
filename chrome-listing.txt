@@ -1,6 +1,8 @@
 Description:
 Debrid Media Manager allows you to curate a media library of unlimited size. This browser extension simplifies the process for curators by adding DMM buttons directly to popular platforms and torrent indexers.
 
+On DMM Books, the extension lets your browser read the portions of a file needed for your book directly from AllDebrid or Real-Debrid. Grant access to your provider’s download servers and reload Books.
+
 Simply search for the movie or TV show you want on any of these supported sites and instantly add it to your DMM library:
 
 - IMDB — single titles, lists, and chart pages
@@ -43,13 +45,15 @@ No
 --- Privacy practices tab ---
 
 Single purpose description:
-Adds DMM (Debrid Media Manager) buttons to movie and TV show database sites so users can quickly add titles to their DMM library.
+Connects the browser to Debrid Media Manager to find titles, add them to your library and retrieve books from your provider.
 
 Host permission justification:
 The extension uses the <all_urls> host permission because it needs to detect magnet links on any website. Magnet links can appear on any domain, so the extension must run on all pages to find and add DMM buttons next to them. On specific supported sites (IMDB, MDBList, TraktTV, etc.), it also reads the page to extract IMDB IDs and add DMM search buttons.
+
+DMM Books uses debridmediamanager.com access to check the active tab address. It requests byte ranges only from AllDebrid (*.debrid.it) or Real-Debrid (*.download.real-debrid.com) download URLs.
 
 Remote code justification:
 This extension does not use any remote code. All code is bundled in the extension package. No scripts are fetched or executed from external servers.
 
 Data usage certification:
-The extension does not collect, transmit, or store any user data. It only reads page content locally to extract IMDB IDs and detect magnet links, then creates buttons that link to debridmediamanager.com.
+The extension looks up public title identifiers on supported sites and sends requested file URLs and byte ranges to the corresponding provider for DMM Books. It does not store them or collect analytics.

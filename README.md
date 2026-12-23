@@ -4,6 +4,25 @@ Adds a button to IMDb, Trakt and other movie and TV sites that opens the title o
 
 Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/Debrid%20Media%20Manager/oeojlegjfhgefhnbjdnaebgdfkbipghm) or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/debrid-media-manager/). Safari uses the [userscript](https://greasyfork.org/en/scripts/463268-debrid-media-manager) through the Userscripts app. [DMM buttons in Safari](https://notes.debridmediamanager.com/dmm/safari/) walks through it.
 
+## Books
+
+The browser extension in this checkout (1.8.23) also supports [DMM Books](https://debridmediamanager.com/books). Open Books in a regular tab and choose a book available on your own AllDebrid or Real-Debrid account. The extension requests only the file ranges Books needs from the provider's download server. Each request is limited to 4 MiB. The page assembles and verifies the file. The standalone userscript doesn't include this feature.
+
+Allow the extension to run on `debridmediamanager.com` and grant access to `*.debrid.it` for AllDebrid or `*.download.real-debrid.com` for Real-Debrid. If you limit site access in Chrome, check **Manage extension → Site access**. In Firefox, check **Add-ons and themes → Extensions → Debrid Media Manager → Permissions**. Reload Books after installing or changing permissions. Books checks access to the selected provider before requesting the file.
+
+### Chrome before the store update
+
+1. [Download the source ZIP](https://github.com/debridmediamanager/browser-extension/archive/refs/heads/main.zip) and extract it to a folder you can keep. Look for version 1.8.23 or later in `manifest.json`.
+2. Open `chrome://extensions`. If the older store version is installed, switch it off to avoid duplicate buttons.
+3. Enable **Developer mode**, click **Load unpacked** and select the extracted folder containing `manifest.json`.
+4. Check the site access described above and reload [Books](https://debridmediamanager.com/books). Keep that folder in place while Chrome uses it. Once the store version catches up, remove the unpacked copy and turn the store version back on.
+
+![Chrome Extensions with Developer mode enabled and Load unpacked at the left](docs/chrome-load-unpacked.png)
+
+### Development
+
+To test a local build, run `npm ci`, then `npm test` with Playwright Chromium and OpenSSL installed. The Books tests use a local HTTPS fixture and a disposable browser profile. Chrome can load this folder unpacked. Firefox uses the generated `firefox/manifest.json` through **about:debugging → This Firefox → Load Temporary Add-on**.
+
 ## Pack it up for use
 
 ```sh

@@ -1,6 +1,6 @@
 # Privacy Policy — Debrid Media Manager Browser Extension
 
-**Last updated:** 2026-11-09
+**Last updated:** 2026-12-23
 
 ## Data Collection
 
@@ -36,6 +36,10 @@ On TMDB, TVmaze and AniList list pages, these lookups happen only when you
 click a DMM button, never for the whole page. Each service handles requests
 under its own privacy policy.
 
+## DMM Books
+
+When you download a book with AllDebrid or Real-Debrid, the Books page gives the extension a temporary download URL and the byte offsets to read. The URL can grant access to the file. The extension sends it only to the provider’s download server, which sees your IP address. Each request reads up to 4 MiB. The extension returns the bytes to the Books page in the same tab. It does not send account keys, cookies or referrers with these requests, follow redirects, or save the URLs or file contents.
+
 ## Your Radarr and Sonarr
 
 On your own Radarr or Sonarr, the extension reads the API key that the app's
@@ -48,6 +52,9 @@ not stored.
 
 - **Host permission (`<all_urls>`)**: Required to detect magnet and torrent
   links on any website. On supported sites, it reads the page to find title ids.
+
+- Access to `https://debridmediamanager.com/*` lets the extension check the active address when you navigate into Books. Only the top-level Books page can request bytes.
+- Access to `https://*.debrid.it/*` and `https://*.download.real-debrid.com/*` allows the extension to read the requested ranges from AllDebrid and Real-Debrid.
 
 ## Contact
 

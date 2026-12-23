@@ -1,8 +1,11 @@
 #!/bin/bash
+set -e
 
 # Define the directory where the extension files are located
 EXTENSION_DIR="$(pwd)/chrome"
 
+mkdir -p "$EXTENSION_DIR"
+cp books.js books-background.js "$EXTENSION_DIR/"
 cp -fr "$(pwd)/icons" "$EXTENSION_DIR"
 cp -f "$(pwd)/content_script.js" "$EXTENSION_DIR/content_script.js"
 cp -fr "$(pwd)/manifest.json" "$EXTENSION_DIR"
