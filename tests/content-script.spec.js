@@ -10,51 +10,6 @@ const {
 } = require("./helpers/inject");
 const { orSkipIfBotChecked, waitForTitle } = require("./helpers/bot-check");
 
-const IMDB_COOKIES = [
-	{
-		name: "session-id",
-		value: "131-8190016-5036534",
-		domain: ".imdb.com",
-		path: "/",
-	},
-	{
-		name: "session-id-time",
-		value: "2082787201l",
-		domain: ".imdb.com",
-		path: "/",
-	},
-	{
-		name: "ubid-main",
-		value: "132-8373618-9475446",
-		domain: ".imdb.com",
-		path: "/",
-	},
-	{
-		name: "ad-oo",
-		value: "0",
-		domain: ".imdb.com",
-		path: "/",
-	},
-	{
-		name: "ci",
-		value: "eyJwdXJwb3NlcyI6W10sInZlbmRvcnMiOltdLCJhZ2VTaWduYWwiOiJBRFVMVCIsImlzR2RwciI6dHJ1ZX0",
-		domain: ".imdb.com",
-		path: "/",
-	},
-	{
-		name: "session-token",
-		value: "FTJcCDVLgRcHZEn0J/fNgluQf2NpYYXxmcPN0pXQumGO6Q8C3HCicRAQwXSQFTLs1DHk7L2BixtxprQUlPnNoLD6Czde1LeYTADsOvPQisDQ3XxUQFsOS1cE4vpvRIDZvlmIy5NP4NoTe8wQV+HQEz6jcCxDIVK6CikqsWuxhCH/0BQBJr+F7ijOAtvzsl/NPHHwbSCZqQ1P6Kp9qd5sLpdsJHbXAWS1BrijndyfK6h9fGmO/YXpAA8KA6EOivp4QYWpMSP07Q67nhuEa/MN3DjuahsSHzTCHeqpNZ9eJKm9gBeIgz/N8JkAHQjT4oR5Hl60Evn/wDcWNnFlu9O8ldAYmEuF26/+",
-		domain: ".imdb.com",
-		path: "/",
-	},
-	{
-		name: "csm-hit",
-		value: "tb:s-YQ3Y6D124742RWTZQ952|1770607819081&t:1770607819238&adb:adblk_yes",
-		domain: "www.imdb.com",
-		path: "/",
-	},
-];
-
 // Serve a saved page at its real URL and block everything else it would load,
 // so fixture tests do not depend on the site.
 const serveOnly = (page, url, body) =>
@@ -68,10 +23,6 @@ const serveOnly = (page, url, body) =>
 // IMDB (www)
 // ---------------------------------------------------------------------------
 test.describe("IMDB www", () => {
-	test.beforeEach(async ({ context }) => {
-		await context.addCookies(IMDB_COOKIES);
-	});
-
 	test("single title page", async ({ page }) => {
 		await page.goto("https://www.imdb.com/title/tt9784708/", {
 			waitUntil: "domcontentloaded",
@@ -164,10 +115,6 @@ test.describe("IMDB www", () => {
 // IMDB (mobile)
 // ---------------------------------------------------------------------------
 test.describe("IMDB mobile", () => {
-	test.beforeEach(async ({ context }) => {
-		await context.addCookies(IMDB_COOKIES);
-	});
-
 	test("single title page", async ({ page }) => {
 		await page.goto("https://m.imdb.com/title/tt9784708/", {
 			waitUntil: "domcontentloaded",
@@ -694,7 +641,6 @@ test.describe("Season pages", () => {
 	}
 
 	test("IMDb season tabs follow the season", async ({ page }) => {
-		await page.context().addCookies(IMDB_COOKIES);
 		await page.goto("https://www.imdb.com/title/tt0944947/episodes/?season=3", {
 			waitUntil: "domcontentloaded",
 		});
@@ -709,7 +655,6 @@ test.describe("Season pages", () => {
 	});
 
 	test("IMDb pages without a title element do not throw", async ({ page }) => {
-		await page.context().addCookies(IMDB_COOKIES);
 		await page.goto("https://www.imdb.com/title/tt0944947/reviews/", {
 			waitUntil: "domcontentloaded",
 		});
@@ -744,8 +689,7 @@ const EPISODE_PAGES = [
 
 test.describe("Episode pages and Stremio", () => {
 	for (const [name, url, title, expected] of EPISODE_PAGES) {
-		test(name, async ({ page, context }) => {
-			await context.addCookies(IMDB_COOKIES);
+		test(name, async ({ page }) => {
 			await page.goto(url, { waitUntil: "domcontentloaded" });
 			await waitForTitle(page, title);
 
@@ -815,8 +759,7 @@ test.describe("List pages", () => {
 		["IMDb actor filmography", "https://www.imdb.com/name/nm3154303/"],
 		["IMDb release calendar", "https://www.imdb.com/calendar/"],
 	]) {
-		test(name, async ({ page, context }) => {
-			await context.addCookies(IMDB_COOKIES);
+		test(name, async ({ page }) => {
 			await page.goto(url, { waitUntil: "domcontentloaded" });
 			await waitForTitle(page, ".ipc-metadata-list-summary-item", {
 				state: "attached",

@@ -7,70 +7,22 @@ const { injectAndWaitForButtons } = require("../tests/helpers/inject");
 
 const ASSETS_DIR = path.resolve(__dirname, "..", "assets");
 
-const IMDB_COOKIES = [
-	{
-		name: "session-id",
-		value: "131-8190016-5036534",
-		domain: ".imdb.com",
-		path: "/",
-	},
-	{
-		name: "session-id-time",
-		value: "2082787201l",
-		domain: ".imdb.com",
-		path: "/",
-	},
-	{
-		name: "ubid-main",
-		value: "132-8373618-9475446",
-		domain: ".imdb.com",
-		path: "/",
-	},
-	{
-		name: "ad-oo",
-		value: "0",
-		domain: ".imdb.com",
-		path: "/",
-	},
-	{
-		name: "ci",
-		value: "eyJwdXJwb3NlcyI6W10sInZlbmRvcnMiOltdLCJhZ2VTaWduYWwiOiJBRFVMVCIsImlzR2RwciI6dHJ1ZX0",
-		domain: ".imdb.com",
-		path: "/",
-	},
-	{
-		name: "session-token",
-		value: "FTJcCDVLgRcHZEn0J/fNgluQf2NpYYXxmcPN0pXQumGO6Q8C3HCicRAQwXSQFTLs1DHk7L2BixtxprQUlPnNoLD6Czde1LeYTADsOvPQisDQ3XxUQFsOS1cE4vpvRIDZvlmIy5NP4NoTe8wQV+HQEz6jcCxDIVK6CikqsWuxhCH/0BQBJr+F7ijOAtvzsl/NPHHwbSCZqQ1P6Kp9qd5sLpdsJHbXAWS1BrijndyfK6h9fGmO/YXpAA8KA6EOivp4QYWpMSP07Q67nhuEa/MN3DjuahsSHzTCHeqpNZ9eJKm9gBeIgz/N8JkAHQjT4oR5Hl60Evn/wDcWNnFlu9O8ldAYmEuF26/+",
-		domain: ".imdb.com",
-		path: "/",
-	},
-	{
-		name: "csm-hit",
-		value: "tb:s-YQ3Y6D124742RWTZQ952|1770607819081&t:1770607819238&adb:adblk_yes",
-		domain: "www.imdb.com",
-		path: "/",
-	},
-];
-
 const TARGETS = [
 	{
 		name: "imdb-single-title",
 		url: "https://www.imdb.com/title/tt9784708/",
 		waitFor: "section.ipc-page-background h1 > span",
-		cookies: IMDB_COOKIES,
 	},
 	{
 		name: "imdb-list",
 		url: "https://www.imdb.com/list/ls540852272/",
 		waitFor: ".ipc-metadata-list-summary-item",
-		cookies: IMDB_COOKIES,
 		scroll: 300,
 	},
 	{
 		name: "imdb-chart",
 		url: "https://www.imdb.com/chart/top/",
 		waitFor: ".cli-title",
-		cookies: IMDB_COOKIES,
 		scroll: 300,
 	},
 	{
@@ -213,9 +165,6 @@ async function captureScreenshot(target, browser) {
 	const context = browser.contexts()[0] || await browser.newContext();
 	const page = await context.newPage();
 	try {
-		if (target.cookies) {
-			await context.addCookies(target.cookies);
-		}
 
 		await page.goto(target.url, {
 			waitUntil: target.waitUntil || "domcontentloaded",
@@ -265,9 +214,6 @@ async function main() {
 		console.log(`Capturing ${target.name}...`);
 		const page = await context.newPage();
 		try {
-			if (target.cookies) {
-				await context.addCookies(target.cookies);
-			}
 			await page.goto(target.url, {
 				waitUntil: target.waitUntil || "domcontentloaded",
 				timeout: 45_000,
