@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Debrid Media Manager
 // @namespace    https://debridmediamanager.com
-// @version      1.8.23
+// @version      1.8.24
 // @description  Add accessible DMM buttons to IMDB, MDBList, TraktTV, JustWatch, TheTVDB, Criticker, Metacritic, TMDB, Serializd, TVmaze, Simkl, Wikipedia, blu-ray.com, AniDB, MyAnimeList, AniList, Kitsu, LiveChart, self-hosted Radarr and Sonarr, and Bittorrent sites with magnet links
 // @author       Ben Adrian Sarmiento <me@bensarmiento.com>
 // @license      MIT
@@ -241,10 +241,18 @@
 		})
 			.then((res) => (res.ok ? res.json() : null))
 			.then((data) => {
-				const imdbId = data?.ids?.imdb;
-				if (!imdbId || targetElement.dataset.dmmSlug !== key) return;
+				if (
+					!data ||
+					targetElement.dataset.dmmSlug !== key ||
+					targetElement.querySelector("button[data-dmm-trakt]")
+				)
+					return;
+				// Trakt lists some titles without an IMDb id: search DMM for those by title.
+				const url = data.ids?.imdb
+					? dmmUrl(data.ids.imdb, season)
+					: `${DMM_HOST}/search?query=${encodeURIComponent(data.title)}`;
 				targetElement.setAttribute("data-dmm-btn-added", "true");
-				const button = createButton(SEARCH_BTN_LABEL, dmmUrl(imdbId, season));
+				const button = createButton(SEARCH_BTN_LABEL, url);
 				button.dataset.dmmTrakt = "true";
 				targetElement.appendChild(button);
 			})

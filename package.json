@@ -1,5 +1,5 @@
 {
-  "version": "1.8.23",
+  "version": "1.8.24",
   "scripts": {
     "test": "node --test tests/book-ranges.js && playwright test tests/books.spec.js",
     "prepare": "pre-commit install || echo 'pre-commit not found — install it with: uv tool install pre-commit'",

@@ -257,6 +257,99 @@ test.describe("iCheckMovies www", () => {
 
 
 // ---------------------------------------------------------------------------
+// Trakt titles by what its API answers (PR #9). The heading is the one Trakt
+// Web v3 renders; live pages need a real Chrome (tests/trakt-cdp.spec.js).
+// ---------------------------------------------------------------------------
+test.describe("Trakt lookups", () => {
+	const url = "https://app.trakt.tv/shows/romansa-pilot-dingin";
+	const answer = fs.readFileSync(path.join(__dirname, "fixtures", "trakt-show-without-imdb.json"), "utf8");
+	const open = async (page, api, heading = "Romansa Pilot Dingin") => {
+		await page.route("**/*", (route) => {
+			const asked = route.request().url();
+			if (asked === url)
+				return route.fulfill({
+					contentType: "text/html",
+					body: `<!doctype html><body><h1 class="trakt-responsive-title">${heading}</h1></body>`,
+				});
+			return asked === "https://api.trakt.tv/shows/romansa-pilot-dingin" ? api(route) : route.abort();
+		});
+		await page.goto(url);
+		expect(await injectScript(page)).toBe(true);
+		if (heading === "Romansa Pilot Dingin") await page.locator("[data-dmm-btn-added]").waitFor({ state: "attached", timeout: 10_000 });
+		else await page.waitForTimeout(700); // a lookup answered here takes a few ms
+		return extractDmmUrls(page);
+	};
+	const json = (body, status = 200) => (route) =>
+		route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body });
+	const search = "https://debridmediamanager.com/search?query=Romansa%20Pilot%20Dingin";
+
+	test("a show with no IMDb id searches DMM for its title", async ({ page }) => {
+		expect(JSON.parse(answer).ids.imdb).toBeFalsy();
+		expect(await open(page, json(answer))).toEqual([search]);
+	});
+
+	test("Trakt's own title is searched, not an episode page's heading", async ({ page }) => {
+		expect(await open(page, json(answer), "Episode 3")).toEqual([search]);
+	});
+
+	for (const [what, api] of [
+		["refuses", json("{}", 429)],
+		["never answers", (route) => route.abort()],
+	]) {
+		test(`a lookup Trakt ${what} adds no button, since nothing names the title`, async ({ page }) => {
+			expect(await open(page, api, "Episode 3")).toEqual([]);
+		});
+	}
+
+	// A page the test moves between titles, as Trakt's SPA does, on one heading.
+	const spa = async (page, start, heading, api) => {
+		await page.route("**/*", (route) => {
+			const asked = route.request().url();
+			if (asked.startsWith("https://api.trakt.tv/")) return api(route, asked.split("/").pop());
+			return asked.startsWith("https://app.trakt.tv/")
+				? route.fulfill({
+						contentType: "text/html",
+						body: `<!doctype html><body><h1 class="trakt-responsive-title">${heading}</h1></body>`,
+				  })
+				: route.abort();
+		});
+		await page.goto(`https://app.trakt.tv${start}`);
+		await page.waitForLoadState();
+		expect(await injectScript(page)).toBe(true);
+	};
+	const go = (page, path, heading) =>
+		page.evaluate(
+			([to, title]) => {
+				history.pushState({}, "", to);
+				document.querySelector("h1").firstChild.data = title;
+				document.body.append(document.createElement("i"));
+			},
+			[path, heading]
+		);
+	const settle = (page) => page.waitForTimeout(700); // past the script's 250 ms debounce
+
+	test("leaving a title and coming back before Trakt answers adds one button", async ({ page }) => {
+		const waiting = [];
+		await spa(page, "/shows/fallout", "Fallout", (route, slug) => waiting.push([route, slug]));
+		await go(page, "/shows/shogun-2024", "Shogun");
+		await settle(page);
+		await go(page, "/shows/fallout", "Fallout");
+		await settle(page);
+		for (const [route, slug] of waiting)
+			await json(JSON.stringify({ title: slug, ids: { imdb: slug === "fallout" ? "tt12637874" : "tt2788316" } }))(route);
+		await settle(page);
+		expect(await extractDmmUrls(page)).toEqual(["https://x.debridmediamanager.com/tt12637874"]);
+	});
+
+	test("a show with an IMDb id opens it, never a search", async ({ page }) => {
+		const known = JSON.parse(answer);
+		known.ids.imdb = "tt2788316";
+		expect(await open(page, json(JSON.stringify(known)))).toEqual(["https://x.debridmediamanager.com/tt2788316"]);
+		await expect(page.locator("button[data-dmm-trakt]")).toHaveCount(1);
+	});
+});
+
+// ---------------------------------------------------------------------------
 // Letterboxd
 // ---------------------------------------------------------------------------
 test.describe("Letterboxd", () => {
