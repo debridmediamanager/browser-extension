@@ -818,19 +818,22 @@ async function clickGridButtons(page, count) {
 	}, count);
 }
 
+// The last field is a title to wait for on sites that first show a browser
+// check: it reloads into the list, which would drop a script injected before.
 const GRID_PAGES = [
 	["MyAnimeList top anime", "https://myanimelist.net/topanime.php", /^https:\/\/debridmediamanager\.com\/anime\/mal-\d+$/],
 	["MyAnimeList season", "https://myanimelist.net/anime/season", /^https:\/\/debridmediamanager\.com\/anime\/mal-\d+$/],
-	["TMDB popular movies", "https://www.themoviedb.org/movie", /^https:\/\/x\.debridmediamanager\.com\/tt\d+$/],
-	["TMDB popular tv", "https://www.themoviedb.org/tv", /^https:\/\/x\.debridmediamanager\.com\/tt\d+$/],
+	["TMDB popular movies", "https://www.themoviedb.org/movie", /^https:\/\/x\.debridmediamanager\.com\/tt\d+$/, 'a[href^="/movie/"] h2'],
+	["TMDB popular tv", "https://www.themoviedb.org/tv", /^https:\/\/x\.debridmediamanager\.com\/tt\d+$/, 'a[href^="/tv/"] h2'],
 	["TVmaze shows", "https://www.tvmaze.com/shows", /^https:\/\/x\.debridmediamanager\.com\/tt\d+$/],
 	["AniList trending", "https://anilist.co/search/anime/trending", /^https:\/\/debridmediamanager\.com\/anime\/mal-\d+$/],
 ];
 
 test.describe("List pages", () => {
-	for (const [name, url, expected] of GRID_PAGES) {
+	for (const [name, url, expected, title] of GRID_PAGES) {
 		test(name, async ({ page }) => {
 			await page.goto(url, { waitUntil: "domcontentloaded" });
+			if (title) await waitForTitle(page, title);
 			await injectScript(page);
 			const buttons = page.locator("button[data-dmm-grid]");
 			await orSkipIfBotChecked(page, buttons.first().waitFor({ state: "attached", timeout: 15_000 }));
