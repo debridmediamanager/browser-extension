@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Debrid Media Manager
 // @namespace    https://debridmediamanager.com
-// @version      1.8.24
+// @version      1.8.25
 // @description  Add accessible DMM buttons to IMDB, MDBList, TraktTV, JustWatch, TheTVDB, Criticker, Metacritic, TMDB, Serializd, TVmaze, Simkl, Wikipedia, blu-ray.com, AniDB, MyAnimeList, AniList, Kitsu, LiveChart, self-hosted Radarr and Sonarr, and Bittorrent sites with magnet links
 // @author       Ben Adrian Sarmiento <me@bensarmiento.com>
 // @license      MIT
@@ -708,7 +708,9 @@
 			host: /^web\.stremio\.com$/,
 			hash: true,
 			path: /^#\/detail\/(?:movie|series)\/(tt\d+)/,
-			title: "div[class*='runtime-release-info-container']",
+			// Class names end in a build hash: the row with year, runtime and rating,
+			// now and before the 2026 redesign.
+			title: "div[class^='facts-'], div[class*='runtime-release-info-container']",
 			url: ([, id]) => imdbUrl(id),
 		},
 		{ host: /\.wikipedia\.org$/, path: /^\/wiki\//, title: "#firstHeading", url: wikipediaUrl },

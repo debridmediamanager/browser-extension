@@ -776,8 +776,8 @@ const EPISODE_PAGES = [
 	["TheTVDB episode", "https://thetvdb.com/series/game-of-thrones/episodes/4517458", "h1", `${GOT}/3`],
 	["Simkl episode", "https://simkl.com/tv/17465/game-of-thrones/season-3/episode-2/", "h1", `${GOT}/3`],
 	["TVmaze episode", "https://www.tvmaze.com/episodes/4952/game-of-thrones-1x01-winter-is-coming", "h1", `${GOT}/1`],
-	["Stremio series", "https://web.stremio.com/#/detail/series/tt0944947", "div[class*='runtime-release-info-container']", `${X_DMM}/tt0944947`],
-	["Stremio movie", "https://web.stremio.com/#/detail/movie/tt15239678/tt15239678", "div[class*='runtime-release-info-container']", `${X_DMM}/tt15239678`],
+	["Stremio series", "https://web.stremio.com/#/detail/series/tt0944947", "div[class^='facts-']", `${X_DMM}/tt0944947`],
+	["Stremio movie", "https://web.stremio.com/#/detail/movie/tt15239678/tt15239678", "div[class^='facts-']", `${X_DMM}/tt15239678`],
 ];
 
 test.describe("Episode pages and Stremio", () => {
@@ -788,6 +788,21 @@ test.describe("Episode pages and Stremio", () => {
 
 			await injectAndWaitForButtons(page);
 			expect(await extractDmmUrls(page)).toEqual([expected]);
+		});
+	}
+
+	// A series page after Stremio Web's redesign (scripts and styles removed).
+	const stremio = fs.readFileSync(path.join(__dirname, "fixtures", "stremio-series.html"), "utf8");
+	for (const [name, html] of [
+		["the redesigned Stremio page", stremio],
+		["Stremio's older page", stremio.replace("facts-BdLyr facts-ScZPy", "runtime-release-info-container-xYz12")],
+	]) {
+		test(`${name} gets one button, in the row with the year and rating`, async ({ page }) => {
+			await serveOnly(page, "https://web.stremio.com/", html);
+			await page.goto("https://web.stremio.com/#/detail/series/tt0944947");
+			await injectAndWaitForButtons(page);
+			expect(await extractDmmUrls(page)).toEqual([`${X_DMM}/tt0944947`]);
+			await expect(page.locator('div:has(> a[href*="imdb.com/title/tt0944947"]) > button[data-dmm-lookup]')).toHaveCount(1);
 		});
 	}
 });

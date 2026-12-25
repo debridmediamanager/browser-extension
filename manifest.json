@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Debrid Media Manager",
-    "version": "1.8.24",
+    "version": "1.8.25",
     "description": "Adds DMM buttons to movie, TV, anime and torrent sites and reads book downloads from AllDebrid and Real-Debrid for DMM Books",
     "content_scripts": [
         {
